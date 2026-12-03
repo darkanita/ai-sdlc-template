@@ -1,0 +1,38 @@
+name: Declaración de uso de IA
+
+# Valida que el PR complete la sección "Uso de IA" y lo etiqueta (ai-assisted / no-ai).
+# Las etiquetas son la fuente de atribución que usa el repo ai-sdlc-observability.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  disclosure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || "";
+            const section = body.split(/^## Uso de IA/m)[1]?.split(/^## /m)[0] ?? "";
+            const yes = /- \[[xX]\] Sí, este PR tuvo asistencia de IA/.test(section);
+            const no  = /- \[[xX]\] No, este PR no tuvo asistencia de IA/.test(section);
+            if (!section || yes === no) {
+              core.setFailed('Completa la sección "## Uso de IA" del PR marcando exactamente una opción (Sí / No).');
+              return;
+            }
+            const add = yes ? "ai-assisted" : "no-ai";
+            const remove = yes ? "no-ai" : "ai-assisted";
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            for (const [name, color] of [["ai-assisted", "8250df"], ["no-ai", "d0d7de"]]) {
+              try { await github.rest.issues.getLabel({ owner, repo, name }); }
+              catch { await github.rest.issues.createLabel({ owner, repo, name, color }); }
+            }
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [add] });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number, name: remove }); } catch {}
+            core.info(`Etiqueta aplicada: ${add}`);

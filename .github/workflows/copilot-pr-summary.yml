@@ -1,0 +1,44 @@
+name: Resumen de PR con Copilot CLI (opcional)
+
+# Ejemplo de Copilot CLI en modo programático dentro de GitHub Actions.
+# Se ejecuta SOLO manualmente porque consume créditos de IA de Copilot.
+# Requisitos (ver https://docs.github.com/en/copilot/how-tos/copilot-cli/automate-copilot-cli/automate-with-actions):
+#   - secreto COPILOT_GITHUB_TOKEN con un token autorizado para usar Copilot CLI
+#   - política de Copilot CLI habilitada en la organización
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número del PR
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar Copilot CLI
+        run: npm install -g @github/copilot
+      - name: Checkout del PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr checkout ${{ inputs.pr }}
+      - name: Generar resumen
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          copilot -p "Resume en español los cambios de esta rama respecto a origin/main (usa git diff). Lista riesgos y pruebas faltantes. Máximo 15 viñetas. No modifiques archivos." \
+            -s --allow-tool='shell(git:*)' --no-ask-user > summary.md
+      - name: Comentar en el PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ inputs.pr }} --body-file summary.md

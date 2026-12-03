@@ -1,0 +1,13 @@
+{
+  "description": "Política de la guardia de hooks. Ajusta a tu equipo. Los patrones de shell son expresiones regulares de Python; las rutas son globs.",
+  "deny_shell": [
+    {"pattern": "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f?\\s+(/|~|\\$HOME)(\\s|$)", "reason": "Borrado recursivo de la raíz o del home."},
+    {"pattern": "\\bgit\\s+push\\b.*(--force|-f\\b).*\\b(main|master)\\b", "reason": "Push forzado a la rama principal."},
+    {"pattern": "\\bgit\\s+push\\b.*\\b(main|master)\\b.*(--force|-f\\b)", "reason": "Push forzado a la rama principal."},
+    {"pattern": "\\b(curl|wget)\\b[^|]*\\|\\s*(sudo\\s+)?(sh|bash|zsh)\\b", "reason": "Ejecutar scripts descargados de internet sin revisión."},
+    {"pattern": "\\bchmod\\s+-R\\s+777\\b", "reason": "Permisos 777 recursivos."},
+    {"pattern": "\\bgit\\s+reset\\s+--hard\\s+origin/(main|master)\\b", "reason": "Reset destructivo sobre la rama principal."}
+  ],
+  "deny_paths": [".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", "secrets/*", "*/secrets/*", "credentials.json"],
+  "allow_paths": [".env.example", ".env.sample", "*.env.example"]
+}

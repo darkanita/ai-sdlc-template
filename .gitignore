@@ -1,0 +1,21 @@
+# Logs y telemetría de agentes de IA (nunca se versionan)
+.ai-logs/
+.ai-telemetry.env
+.github/hooks/logs/
+
+# Configuración personal de agentes
+.claude/settings.local.json
+CLAUDE.local.md
+.github/copilot/settings.local.json
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.pyc
