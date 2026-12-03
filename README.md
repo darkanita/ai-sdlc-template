@@ -16,8 +16,9 @@ Plantilla para empezar a usar agentes de IA en el ciclo de vida de desarrollo (A
 | Hooks: registro de uso + guardia de seguridad | `scripts/ai-hooks/hook.py` · `policy.json` · `.claude/settings.json` · `.github/hooks/ai-sdlc.json` · `.opencode/plugins/ai-usage.ts` |
 | Plantillas | `docs/specs/0000-template.md` · `docs/adr/0000-template.md` · `.github/pull_request_template.md` · issue template |
 | CI | `ci.yml` (valida config + pruebas) · `pr-ai-disclosure.yml` (etiqueta `ai-assisted`) · `copilot-pr-summary.yml` (opcional) |
+| Trazabilidad | `scripts/check_trace.py` (`make ai-trace ISSUE=N`): issue → spec → sesiones → commits → PR |
 | Telemetría (opcional) | `ai-telemetry.env.example` · `scripts/with-telemetry.sh` |
-| Guías | `docs/ai-sdlc/playbook.md` · `herramientas.md` · `telemetria.md` |
+| Guías | `docs/ai-sdlc/guia-copilot-cli.md` (primera prueba paso a paso) · `playbook.md` · `herramientas.md` · `telemetria.md` |
 
 ## Inicio rápido (10 minutos)
 
@@ -38,8 +39,9 @@ make test          # pruebas de los scripts
 ./scripts/with-telemetry.sh copilot     # o: claude / opencode
 #    > /spec Agregar validación de email en el registro
 
-# 5. Mira tu uso
+# 5. Mira tu uso y la trazabilidad
 make ai-insights
+make ai-trace ISSUE=1
 ```
 
 ### Flujo de trabajo recomendado
