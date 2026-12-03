@@ -1,4 +1,4 @@
-.PHONY: help ai-sync ai-check ai-insights ai-share test setup
+.PHONY: help ai-sync ai-check ai-insights ai-share ai-trace test setup
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -20,6 +20,9 @@ ai-insights: ## Resumen de uso de IA de los últimos 7 días
 
 ai-share: ## Genera el resumen agregado para el tech lead
 	python3 scripts/ai_insights.py --share --since 7d
+
+ai-trace: ## Trazabilidad issue → spec → sesiones → commits → PR: make ai-trace ISSUE=1
+	python3 scripts/check_trace.py --issue $(ISSUE) --out docs/trazabilidad/issue-$(ISSUE).md
 
 test: ## Pruebas de los scripts de IA
 	python3 -m unittest discover -s tests -v
